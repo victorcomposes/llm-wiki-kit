@@ -80,7 +80,7 @@ The bootstrap runs in **Update mode**: it compares the `version:` of each instal
 The kit deliberately does **not** vendor third-party skills — the installer offers them from their own repos so they stay updateable:
 
 - [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) — `obsidian-markdown`, `obsidian-cli`, `defuddle` (used by `/ingest` for URLs).
-- [mattpocock/skills](https://github.com/mattpocock/skills) — `grill-me` (plan stress-testing), `handoff` (session handoff docs → ticket folders), `diagnose` (disciplined debugging; feeds `/capture` and the prototype-idea backlog), and `prototype` (the build step `/spark` hands off to, when the builder-session module is on).
+- [mattpocock/skills](https://github.com/mattpocock/skills) — `grilling` (plan stress-testing), `handoff` (session handoff docs → ticket folders), `diagnosing-bugs` (disciplined debugging; feeds `/capture` and the prototype-idea backlog), `tdd` (test-driven development for a change that alters behaviour), and `retro` (a retrospective on a session, at most 3 flow fixes filed as backlog lines).
 
 ## Hooks (optional, recommended — Claude Code only)
 

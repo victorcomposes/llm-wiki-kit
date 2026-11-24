@@ -1,6 +1,6 @@
 ---
 name: setup-llm-wiki
-version: 1.9.0
+version: 1.9.1
 description: Bootstrap a Karpathy-style LLM Wiki (Obsidian vault + agent schema + the onboard/ticket/ingest/capture/query/journal/spark/lint skills (plus the optional learned skill), enforcement hooks, and companion-skill recommendations) into a directory of the user's choosing. Use when the user says "set up the LLM wiki", "set up an LM wiki", "install the wiki", "bootstrap a knowledge vault", "/setup-llm-wiki", "update the wiki skills", or asks any agent to stand up or upgrade the LLM-wiki system for one or many projects.
 ---
 
@@ -231,10 +231,11 @@ These are **third-party skills the kit recommends but does not vendor** — they
 
 1. **Obsidian skills** — `npx skills add https://github.com/kepano/obsidian-skills` from inside the vault adds `obsidian-markdown`, `obsidian-cli`, `defuddle` (used by `/ingest` for URLs), etc.
 2. **From `https://github.com/mattpocock/skills`** (install via `npx skills add` pointed at the repo, or copy the individual skill folders):
-   - **`grill-me`** (productivity) — stress-test a plan by interviewing the user; referenced by the wiki workflow for plan reviews.
+   - **`grilling`** (productivity) — stress-test a plan by interviewing the user; referenced by the wiki workflow for plan reviews.
    - **`handoff`** (productivity) — compact a session into a handoff doc for the next agent; pairs with ticket folders (file the doc as `tickets/<id>/handoff.md`).
-   - **`diagnose`** (engineering) — disciplined diagnosis loop; every minimised repro and root cause it produces is `/capture` and prototype-seed fuel.
-   - **`prototype`** (engineering) — *recommend only if the builder-session module is enabled*: it's the natural hand-off target after `/spark` picks a candidate.
+   - **`diagnosing-bugs`** (engineering) — disciplined diagnosis loop; every minimised repro and root cause it produces is `/capture` and prototype-seed fuel.
+   - **`tdd`** — test-driven development for a change that alters behaviour; use it when an agent writes the code of an approved plan.
+   - **`retro`** — retrospective on a session or after a merge; it gives 3 flow fixes at most, filed as one-line `tickets/backlog.md` entries.
    - Do **not** recommend `grill-with-docs` or `improve-codebase-architecture` here — they write to `CONTEXT.md`/`docs/adr/`, a parallel knowledge store that competes with the vault as source of truth.
 
 Companion skills are outside Update mode's version tracking — they update from their own upstream.

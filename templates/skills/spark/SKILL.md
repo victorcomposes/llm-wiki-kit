@@ -1,6 +1,6 @@
 ---
 name: spark
-version: 1.0.0
+version: 1.1.0
 description: Mine the vault for AI builder-session prototype candidates — scan concepts, tickets, incidents, journal, and service pain points, then propose 3–5 ranked ideas sized to the session length. Use when the user says "spark", "/spark", "what should I prototype", "ideas for the builder session", or it's the morning of the team's AI builder session.
 ---
 
@@ -44,7 +44,7 @@ Then:
 
 1. Append any **newly discovered** seeds (ones not already on the backlog) to `wiki/concepts/prototype-ideas.md` — even unpicked ones; the backlog compounds.
 2. Append to `wiki/log.md`: `## [YYYY-MM-DD HH:MM] spark | proposed N candidates for builder session`.
-3. Ask which one the user is building. On their pick, offer to kick off `/prototype` (companion skill, if installed) with the session slice as the brief — otherwise scaffold the build directly.
+3. Ask which one the user is building. On their pick, write the idea as one line in `tickets/backlog.md`, in the form `- YYYY-MM-DD | <session slice> | source: [[prototype-ideas]]`. The user starts it in a new session.
 
 ## After the session (reminder, not enforcement)
 
