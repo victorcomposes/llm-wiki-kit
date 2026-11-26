@@ -1,6 +1,6 @@
 ---
 name: review-loop
-version: 1.2.0
+version: 1.3.0
 description: "Review a ticket's diff in a loop with a fresh Opus reviewer before the draft PR: 3 rounds at most, each finding answered in the review.md ledger. Use before a draft PR opens (root schema section 5, Commit step), or when the user says review loop or /review-loop."
 ---
 
@@ -25,6 +25,7 @@ Source: TStack `sol-loop`. The proof rule comes from pstack `interrogate` (MIT).
 
 - Each round, start a fresh read-only reviewer with the `Agent` tool: a `general-purpose` agent, or your own `reviewer-code` agent if you keep one. `model: opus`, `effort: high`, `run_in_background: false`. Description: `<ticket id> review round <N>`. Do not edit the checkout while a reviewer runs.
 - When the ticket has a live UI or runtime leg, also start a second fresh reviewer in the same message, with the same settings, that audits the proof (your own `reviewer-test` agent if you keep one). Add each proof leg to its brief: how it was driven and the evidence path.
+- When the ticket changes a screen, also start a fresh `reviewer-user` agent in the same message, with the same settings: a `general-purpose` agent, or your own `reviewer-user` agent if you keep one. First copy the after shots to a scratch folder outside the vault and the checkout, named `01.png`, `02.png` in the order a user meets them. A shot path or a file name must not say what changed. Send no before shot. Its brief holds three things only: the `Who uses it` line of the Model block (a first-time user of the product when the brief names no user), the scratch paths in order, and the round number. Never give it the plan, the diff, the intent, the ticket id or the acceptance sentences. It does not get the round 1 brief below. Its ids use the prefix `U`.
 
 Round 1 brief:
 
@@ -47,6 +48,7 @@ Use S for ids if you review the code. Use T if you audit the proof.
 Check each finding and its severity yourself. Another path, a rare case or a small cost is a nit, whatever its label.
 
 - Rerun the command of a finding (or read its evidence file) before you accept it. A finding whose command does not show the failure is declined in one line.
+- A `U` finding: open the shot it names before you accept it. A fault that the trunk already has is declined as out of scope. All such faults of one round share one backlog line. Compare its first line (what it thinks the screens are for) with the `**Outcome.**` of the brief. If they differ, treat that as a `should`.
 - Agree: a subagent makes the smallest fix. Prefer delete or narrow over a new lock, cache, helper or option. Fix the case that happened. Add one focused test that fails without the fix, if the intent needs it.
 - Disagree: say why, with evidence (file:line, test, output).
 - Out of scope or nit: decline in one line. List it as a follow-up in the report and add the backlog line (form in section 6).
@@ -62,11 +64,12 @@ VERDICT: APPROVE | CHANGES
 S1 fixed
 S2 disagree: <evidence>
 S3 declined: <reason>
+U1 fixed
 ```
 
 ## 5. Next round
 
-Start one only if rounds remain and a blocker or should is open, behaviour code changed, or the approval does not cover the current behaviour diff. Send the round 1 brief, the ledger, the same base diff and the change since the last round. Tell the reviewer: open ids and changed code only. Mark each old id `resolved` or `still open: <reason>`.
+Start one only if rounds remain and a blocker or should is open, behaviour code changed, or the approval does not cover the current behaviour diff. Send the round 1 brief, the ledger, the same base diff and the change since the last round. Tell the reviewer: open ids and changed code only. Mark each old id `resolved` or `still open: <reason>`. A later round for `reviewer-user` sends the `Who uses it` line, each open `U` finding line word for word, the scratch paths of the new shots and the round number. It never gets the ledger or the diff. Start it in a later round only when a `U` finding is open or a shot changed. A shot keeps its round 1 number.
 
 ## 6. Stop
 
