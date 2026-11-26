@@ -1,6 +1,6 @@
 ---
 name: review-loop
-version: 1.4.1
+version: 1.4.2
 description: "Review a ticket's diff in a loop with a fresh Opus reviewer before the draft PR: 3 rounds at most, each finding answered in the review.md ledger. Use before a draft PR opens (root schema section 5, Commit step), or when the user says review loop or /review-loop."
 ---
 
@@ -48,10 +48,10 @@ Use S for ids if you review the code. Use T if you audit the proof.
 Check each finding and its severity yourself. Another path, a rare case or a small cost is a nit, whatever its label.
 
 - Rerun the command of a finding (or read its evidence file) before you accept it. A finding whose command does not show the failure is declined in one line.
-- A `U` finding: open the shot it names before you accept it. A fault that the trunk already has is declined as out of scope. All such faults of one round share one backlog line. Compare its first line (what it thinks the screens are for) with the `**Outcome.**` of the brief. If they differ, treat that as a `should`. Fix a `U` finding you agree with when the diff caused it. List each other `U` blocker or should in the report, in product words.
+- A `U` finding: open the shot it names before you accept it. A fault that the trunk already has is declined as out of scope. All such faults of one round share one backlog line, only while someone waits (a person outside the team who asked in writing, or a dated production fault), with `waits:`. Where no one waits, they stay under Not in this change of its own ticket. Compare its first line (what it thinks the screens are for) with the `**Outcome.**` of the brief. If they differ, treat that as a `should`. Fix a `U` finding you agree with when the diff caused it. List each other `U` blocker or should in the report, in product words.
 - Agree: a subagent makes the smallest fix. Prefer delete or narrow over a new lock, cache, helper or option. Fix the case that happened. Add one focused test that fails without the fix, if the intent needs it.
 - Disagree: say why, with evidence (file:line, test, output).
-- Out of scope or nit: decline in one line. List it as a follow-up in the report and add the backlog line (form in section 6).
+- Out of scope or nit: decline in one line. List it as a follow-up in the report and add the backlog line (form in section 6) only while someone waits (a person outside the team who asked in writing, or a dated production fault), with `waits:`. Where no one waits, it stays under Not in this change of its own ticket.
 - Do not agree only to end the loop. Re-run the checks and `git diff --shortstat <base>`. If review made the diff larger, cut first.
 
 ## 4. Ledger
