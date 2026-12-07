@@ -23,18 +23,20 @@ The body comes from the PR template **in the repo the branch lives in**. Worktre
 Order of work, every time:
 
 1. Read the branch repo's template.
-2. Write the body: one short "what does this PR do?" paragraph, the checklist, then two to four one-line notes. Deep rationale stays in the ticket and the vault, linked, never pasted.
+2. Write the body: one short "what does this PR do?" paragraph, the checklist, then up to three one-line notes, inside the budget under Writing the body. Deep rationale stays in the ticket and the vault, linked, never pasted.
 3. Append whatever attribution footer the team has agreed on.
 4. Create, then read the PR back and confirm the draft state and the description actually landed.
 
-If the body needs more than about one screen to scan, it is too long. Most hosts cap the description server-side, so budget the footer's characters before trimming prose, not after.
+The body budget is under Writing the body. Most hosts also cap the description server-side, a limit the budget stays far below.
 
 ## Writing the body
 
+- **Budget.** The body, without the footer line, is 1,200 characters or fewer. If the repo template's own fixed text is longer than about 500 characters, set the budget to the template length plus 700. A reviewer reads a short body. A long one goes unread. (A reviewer, 2026-12-07: "this is a mountain to read")
+- **Allowed parts, and nothing else.** What the PR does (2 bullets at most, in product terms). Why (2 bullets at most). The one file to read first. Notes (3 one-line facts at most). Not in this change (3 lines at most). The template checklist.
+- **Left out of the body.** Acceptance lists, proof and review lines, a fix-class line and any quoted ruling longer than one line. They stay in the ticket's plan and review files, where the reviewer can ask for them.
 - **Open in product terms.** First sentence is a verb plus the user-visible things the PR delivers, plus the ticket ids. "Adds the settings page and shows out-of-scope records as visible but disabled", never "the user-facing half of workstream X". A reviewer cold on the workstream cannot parse workstream framing. Relationship to other PRs comes after, in its own short sentence.
 - **Checklist.** `- [x] Item` means required and done. `- [ ] ~~Item~~ - none required.` means it does not apply. Never tick a box to mean "not applicable", and never leave a non-applicable item as bare unticked text. A tick claims work was done; an untouched empty box reads as work outstanding.
 - **Notes are facts, not reasoning.** One line each: the fact a reviewer would otherwise flag, with no justification after it.
-- **Review note.** When the review loop ran, one note line: `Reviewed: <N> rounds, <model>`, from the ticket's `review.md`.
 - **Beware `#N`.** Most hosts autolink `#<digits>` to the issue or work item with that id, in descriptions and in comments, often with no escape that survives the editor. Write "shot 1", "step 2", "set 3". Grep the body for `#[0-9]` before every write, including any PR-body file kept in the vault, since those are pasted verbatim.
 - **Name deliberate pattern breaks.** When hand-rolled work deviates from the visible pattern of the surrounding code for a technical reason, say so in the notes with the reason, and surface it before review. Default to the visible pattern unless the reason is decisive; when it is, the trade-off call belongs to the reviewer, not the author.
 
