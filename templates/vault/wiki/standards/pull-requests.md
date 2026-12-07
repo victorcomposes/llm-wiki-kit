@@ -70,6 +70,10 @@ If that keeps happening, enforce it in a hook rather than in prose: deny the upd
 
 Nothing recorded yet. Add a section here the first time a host mechanic costs someone a round: attachment upload, description size caps, autolink behaviour, API gaps, whatever it turns out to be.
 
+## Screenshots
+
+**The shots are on the PR before the lead asks the owner to publish it.** A brief that promises shots ("Proof the owner will see") is not ready for the owner until they sit in the PR. The screenshots comment opens with two plain lines: which page the reviewer is looking at, and what to compare. Above each shot, one line says what changed and where on the page to look. Name any banner or warning in the shot that the PR did not cause, so the reviewer does not chase it. Model: a ticket's archived evidence.
+
 ## Related
 
 - [[CLAUDE]] section 5 step 4 - where this page is invoked from, and section 6 for commit and branch conventions.
