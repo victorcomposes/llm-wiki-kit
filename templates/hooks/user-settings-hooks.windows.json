@@ -42,6 +42,11 @@
             "command": "bash \"{{VAULT_DIR}}/.claude/hooks/secret-scan.sh\"",
             "timeout": 15,
             "statusMessage": "Scanning staged vault changes for secrets"
+          },
+          {
+            "type": "command",
+            "command": "python {{VAULT_DIR}}/.claude/hooks/shell-search-gate.py",
+            "timeout": 10
           }
         ]
       }
