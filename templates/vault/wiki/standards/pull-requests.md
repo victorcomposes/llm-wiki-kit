@@ -48,6 +48,7 @@ Reviewers open a PR cold, with none of the authoring session's context.
 - An open item that genuinely belongs on the PR for context is phrased as a **statement**, not a question, and posted resolved or closed. An open thread from the author implies the reviewer owes a response.
   - Exception: a screenshots comment is posted open (Active). It is for reviewers to look at, not a discussion. It is the only open author thread allowed when a PR opens. Reason: some hosts (Azure DevOps) collapse a closed thread, so reviewers never see the images.
 - **A PR opens with zero outstanding threads**, except the screenshots comment. Pattern-deviation notes included.
+- **A review finding says what happens today.** Before you raise a finding on someone's PR, place the changed code in the architecture and find the nearest existing code that does the same job (a sibling caller, a field filled the same way, a step on the same base). Read that code. Read its tests only when they are the shortest proof. Write the finding as `Today: <what happens now>. With this PR: <what changes>.` When the two match, the PR copies an existing pattern, so drop the finding. If you enforce review rules with a hook or a reviewer agent, make it deny an inline review comment that has no `Today:` line.
 - On hosts where comments cannot be edited through the API, get it right first time. Never add a comment just to fix a typo.
 - Strip internal-only references, vault ADR numbers and ticket shorthand from anything the team reads. See [[ai-style-guide]].
 
