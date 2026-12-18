@@ -56,6 +56,7 @@ Also:
 - Before debugging a frontend, confirm every dependency service is actually up; a service that is up but missing a dependency looks healthy and fails at runtime.
 - Code navigation: language-server tools first when the session is rooted in the repo, text search when rooted in the vault. Use the agent's own search tools, scoped to one service path, in every session - repo-rooted included. Never shell out to `grep`, `sed`, `find`, `rg` or a scripting runtime for search or analysis: script execution is often denied in the vault-rooted position, and an unscoped sweep does worse than time out - a whole-drive walk (`find /` with no path argument) has no depth limit and can run for hours, leaking OS handles until something is killed to stop it.
 - When compacting or summarising, preserve the active ticket id, the list of modified files, the verify command, and any open `> [!question]` items.
+- Stuck or high stakes: when two attempts at one step fail, a bug comes back after a fix, or a decision is hard to undo, work it from first principles before the next attempt. Write the real goal in words that name no solution. Mark each belief fact or assumption: a fact is one you checked yourself. Test the assumption the plan rests on most in a small, cheap way.
 
 ## 6. Git
 
