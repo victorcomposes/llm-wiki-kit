@@ -9,6 +9,7 @@ Rule: deny when a command segment STARTS with grep, egrep, fgrep, rg, find or fi
 (any path, with or without .exe). Segments split on `;`, `&&`, `||`, `&` and newline,
 outside quotes. A command after a single `|` reads stdin, so it is allowed: the command
 before the pipe is still checked (`find x | grep y` is denied because find heads it).
+An xargs that runs a search is denied, also after a pipe: it builds the long command line (2026-12-27).
 Not denied: `git grep`, Select-String, Get-ChildItem, and text inside quotes or a heredoc
 body that merely mentions grep. Leading `sudo`, `env`, `time`, `command`, `&` and VAR=x
 words are skipped.
@@ -48,6 +49,8 @@ UNJUDGED = re.compile(
 # Text that can give the grep line more words, or another meaning, than the segment shows. On more than one line bash
 # can join lines that segments() splits (an array, `${x:-`, a backslash). "shadow" raised the alarm.
 NOT_PLAIN = re.compile(r"[\r\n]|xargs|GREP_OPTIONS|\bfunction\b|\([ \t]*\)|\bhash -p|\bHOME=|shadow", re.I)
+# xargs builds the long command line itself, so a search behind it is refused.
+XARGS_SEARCH = re.compile(r"(?<![\w.-])(?:[ef]?grep|rg|find|findstr)(?:\.exe)?(?![\w.-])", re.I)
 MAX_GREP = 1000  # characters: a long command line is the harm itself
 # One piece of a command line, read as bash reads it. Text that no branch matches is refused:
 # an open quote, an expansion, an unquoted file pattern or brace, `#`, an operator, a newline.
@@ -72,7 +75,7 @@ def deny():
 
 
 def segments(cmd):
-    """Yield each command segment that does NOT read a pipe, as raw text."""
+    """Yield each command segment that does NOT read a pipe, and each xargs, as raw text."""
     out, buf = [], []
     quote = None
     after_pipe = False
@@ -82,7 +85,7 @@ def segments(cmd):
     def flush(next_after_pipe):
         nonlocal buf, after_pipe
         text = "".join(buf).strip()
-        if text and not after_pipe:
+        if text and (not after_pipe or first_word(text) == "xargs"):
             out.append(text)
         buf = []
         after_pipe = next_after_pipe
@@ -240,6 +243,8 @@ def main():
         return
     if bypassed(payload):
         return
+    if any(first_word(seg) == "xargs" and XARGS_SEARCH.search(seg) for seg in segments(cmd)):
+        deny()
     heads = [seg for seg in segments(cmd) if first_word(seg) in SEARCHERS]
     if not heads:
         return

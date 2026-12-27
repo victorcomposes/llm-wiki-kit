@@ -165,6 +165,15 @@ CASES += [("Bash %s: %r" % (want, cmd), bash(cmd), want) for want, cmds in NAMED
 CASES += [("PowerShell stays refused: %r" % cmd, ps(cmd), "deny")
           for cmd in ("grep foo a.md", "egrep -n foo a.md", "fgrep foo a.md")]
 
+XARGS = {
+    "deny": ["cat list | xargs grep x", "git ls-files | xargs -0 -n 900 grep -l x", "git ls-files -z | xargs -0 /usr/bin/grep.exe x",
+             "cat list | xargs rg x", "xargs grep x < list", "cat list | xargs -I{} sh -c 'grep x {}'",
+             "cat list | xargs grep x | head", "cat list | sort | xargs egrep x"],
+    "allow": ["cat list | xargs wc -l", "cat list | xargs rm", "git log | grep xargs", 'echo "a | xargs grep x"',
+              "cat list | xargs cat | grep x", "cat list | xargs -n1 basename", "cat <<'EOF' > n.md" + NL + "a | xargs grep x" + NL + "EOF",
+              "cat list | xargs cat grep-notes.md"],
+}
+CASES += [("xargs %s: %r" % (want, cmd), make(cmd), want) for want, cmds in XARGS.items() for cmd in cmds for make in (bash, ps)]
 failed = 0
 for text in ("xargs -", "do A=b ", "(a=", "$(", "do ", "`", "=( ", "'a' ", "-e ", "; grep foo a.md"):  # the hook has 10 s, a slow one is killed
     slow = bash("grep foo a.md; echo " + (text * 100000)[:100000])
