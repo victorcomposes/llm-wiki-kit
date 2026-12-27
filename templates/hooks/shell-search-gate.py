@@ -13,7 +13,13 @@ Not denied: `git grep`, Select-String, Get-ChildItem, and text inside quotes or 
 body that merely mentions grep. Leading `sudo`, `env`, `time`, `command`, `&` and VAR=x
 words are skipped.
 
-A false deny is worse than a miss, so anything this parser cannot read passes.
+Allowed (VLT-0230, 2026-12-27, Victor): in Bash only, a grep, egrep or fgrep segment
+with options from a short list and 1 to 5 files typed by name. No recursion, file pattern,
+variable or command substitution, and no word "shadow", which raised the alarm. See named_grep. It is off for a
+command that also holds a search this hook never judges (`do grep`, `$(grep`, `xargs grep`).
+
+A false deny is worse than a miss, so anything this parser cannot read passes. The one
+exception: a grep segment that named_grep cannot read stays denied.
 Bypass: the file %TEMP%\\claude-shell-search-off-<session_id>.txt allows every call.
 """
 
@@ -25,11 +31,35 @@ import tempfile
 
 REASON = (
     "Raw shell file search is blocked: long grep/find command lines trip the endpoint "
-    "EDR (SOC incident 2026-12-08). Use the Grep or Glob tool, scoped to one folder."
+    "EDR (SOC incident 2026-12-08). Use the Grep or Glob tool, scoped to one folder. In Bash, "
+    "grep on 1 to 5 files typed by name is allowed in a one-line command: no -r, no file pattern, no variable."
 )
 SEARCHERS = {"grep", "egrep", "fgrep", "rg", "find", "findstr"}
 SKIP = {"sudo", "env", "time", "command", "nohup", "&"}
 HEREDOC = re.compile(r"<<-?\s*(?:'([^']+)'|\"([^\"]+)\"|\\?(\w+))")
+GREP = re.compile(r"(?:[^=]*[\\/])?[ef]?grep(?:\.exe)?", re.I)  # `[^=]`: not a VAR=x/grep prefix
+OPTIONS = re.compile(r"-[nicovlLwxEFPHhqsa]*(?:([ABCme])(.*))?", re.S)
+UNTYPED = re.compile(r"[*?\[{$`]")  # refused in a file name, quoted or not
+# A search behind `$(`, `do`, `xargs` and the like, which segments() never hands to the rule.
+UNJUDGED = re.compile(
+    r"(?:\$\(|[(`!]|\{[ \t]|(?:\b(?:do|then|else|if|while|until)|-exec)[ \t])[ \t]*"
+    r"(?:(?:\w{1,40}=\S{0,80}|command|env|time)[ \t]+){0,5}"
+    r"(?:grep|egrep|fgrep|rg|find)\b")  # same line only: after a newline the segment rule judges it
+# Text that can give the grep line more words, or another meaning, than the segment shows. On more than one line bash
+# can join lines that segments() splits (an array, `${x:-`, a backslash). "shadow" raised the alarm.
+NOT_PLAIN = re.compile(r"[\r\n]|xargs|GREP_OPTIONS|\bfunction\b|\([ \t]*\)|\bhash -p|\bHOME=|shadow", re.I)
+MAX_GREP = 1000  # characters: a long command line is the harm itself
+# One piece of a command line, read as bash reads it. Text that no branch matches is refused:
+# an open quote, an expansion, an unquoted file pattern or brace, `#`, an operator, a newline.
+PIECE = re.compile(
+    r"(?P<gap>[ \t]+|\Z)"
+    r"|(?P<redir>&>>?|(?:(?<![^ \t])\d+)?(?:>>|>&|<&|<>|>|<(?!<)))"
+    r"|'(?P<single>[^']*)'"
+    r'|"(?P<double>(?:\\.|\$(?![\w({\[@*#?$!-])|[^"\\$`])*)"'
+    r"|\\(?P<escaped>[^\n])"
+    r"|(?P<plain>(?:\$(?![\w({\[@*#?$!'\"-])|[^ \t\n'\"\\$`<>&|;(){*?\[#])+)",
+    re.S,
+)
 
 
 def deny():
@@ -87,8 +117,8 @@ def segments(cmd):
         elif c == ";":
             flush(False)
         elif c == "&":
-            # `2>&1` and `>&2` are redirects, not separators.
-            if i > 0 and cmd[i - 1] in "<>":
+            # `2>&1`, `>&2` and `&>file` are redirects, not separators.
+            if (i > 0 and cmd[i - 1] in "<>") or cmd[i + 1: i + 2] == ">":
                 buf.append(c)
             elif cmd[i + 1: i + 2] == "&":
                 flush(False)
@@ -134,6 +164,62 @@ def first_word(text):
     return ""
 
 
+def bash_words(seg):
+    """(arguments, stdin files) as bash passes them, or None when that is not certain."""
+    args, stdin, word, redir, pos = [], [], None, "", 0
+    while True:
+        m = PIECE.match(seg, pos)
+        if not m:
+            return None
+        kind, text, pos = m.lastgroup, m.group(m.lastgroup), m.end()
+        if kind not in ("gap", "redir"):
+            if kind == "double":
+                text = re.sub(r'\\\n|\\(["\\$`])', r"\1", text)
+            word = (word or "") + text
+            continue
+        if word is not None:
+            if not redir:
+                args.append(word)
+            elif redir.lstrip("0123456789") in ("<", "<>"):
+                stdin.append(word)
+            word, redir = None, ""
+        if kind == "redir":
+            if redir:
+                return None
+            redir = text
+        elif not text:  # end of the segment
+            return None if redir else (args, stdin)
+
+
+def named_grep(seg):
+    """True for grep, egrep or fgrep with allowed options on 1 to 5 files typed by name."""
+    parsed = bash_words(seg)
+    if not parsed or not parsed[0] or not GREP.fullmatch(parsed[0][0]):
+        return False
+    if any("shadow" in word.lower() for word in parsed[0] + parsed[1]):  # the pattern too: the EDR reads the whole line
+        return False
+    operands, has_e, args = [], False, iter(parsed[0][1:])
+    for arg in args:
+        if arg == "--":
+            operands.extend(args)
+        elif arg in ("--color=never", "--color=auto"):
+            pass
+        elif arg == "-" or not arg.startswith("-"):
+            operands.append(arg)
+        else:  # grep reads options after file names too, so every word is checked
+            m = OPTIONS.fullmatch(arg)
+            if not m:
+                return False
+            flag, value = m.groups()
+            if flag:
+                value = value or next(args, None)
+                if value is None or (flag != "e" and not value.isdigit()):
+                    return False
+                has_e = has_e or flag == "e"
+    files = operands[0 if has_e else 1:] + parsed[1]
+    return 1 <= len(files) <= 5 and not any(UNTYPED.search(f) for f in files)
+
+
 def bypassed(payload):
     sid = re.sub(r"[^\w.-]", "", str(payload.get("session_id") or ""))
     if not sid:
@@ -154,9 +240,13 @@ def main():
         return
     if bypassed(payload):
         return
-    for seg in segments(cmd):
-        if first_word(seg) in SEARCHERS:
-            deny()
+    heads = [seg for seg in segments(cmd) if first_word(seg) in SEARCHERS]
+    if not heads:
+        return
+    # UNJUDGED: else `grep x a; for f in *; do grep x $f` would pass
+    if (payload["tool_name"] != "Bash" or NOT_PLAIN.search(cmd.strip()) or UNJUDGED.search(cmd)
+            or not all(len(seg) <= MAX_GREP and named_grep(seg) for seg in heads)):
+        deny()
 
 
 if __name__ == "__main__":
